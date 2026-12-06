@@ -334,11 +334,14 @@
         }
         return cur;
       };
+      // 매 프레임(드래그·슬라이더)마다 새 캔버스를 만들지 않고 같은 버퍼를 다시 쓴다.
+      let goodsSmallCanvas=null,goodsDiscCanvas=null,goodsDiscImage=null,goodsFeatherCanvas=null;
       const goodsRingColors=src=>{
         const box=344,half=box/2; // 690px의 1/2 해상도로 줄여 읽어 테두리 색을 2px 정밀도로 잡는다
-        const small=document.createElement('canvas');small.width=box;small.height=box;
-        const sc=small.getContext('2d',{willReadFrequently:true});
+        if(!goodsSmallCanvas){goodsSmallCanvas=document.createElement('canvas');goodsSmallCanvas.width=box;goodsSmallCanvas.height=box}
+        const sc=goodsSmallCanvas.getContext('2d',{willReadFrequently:true});
         if(!sc)return null;
+        sc.clearRect(0,0,box,box);
         sc.imageSmoothingEnabled=true;
         try{sc.imageSmoothingQuality='high'}catch{}
         sc.drawImage(src,0,0,box,box);
@@ -367,10 +370,12 @@
       const goodsRadialDisc=pair=>{
         const size=192,half=size/2,TWO=Math.PI*2;
         const edge=pair.edge,soft=pair.soft,N=edge.length;
-        const cv=document.createElement('canvas');cv.width=size;cv.height=size;
+        if(!goodsDiscCanvas){goodsDiscCanvas=document.createElement('canvas');goodsDiscCanvas.width=size;goodsDiscCanvas.height=size}
+        const cv=goodsDiscCanvas;
         const c=cv.getContext('2d');
         if(!c)return null;
-        const img=c.createImageData(size,size),d=img.data;
+        if(!goodsDiscImage)goodsDiscImage=c.createImageData(size,size);
+        const img=goodsDiscImage,d=img.data;
         for(let y=0;y<size;y++){
           const dy=y+0.5-half;
           for(let x=0;x<size;x++){
@@ -394,9 +399,11 @@
       // 33mm 원 경계에 흰 실선·틈이 생기지 않도록, 앞면 이미지를 원 가장자리에서 10px만큼 부드럽게 사라지게 한다.
       const goodsFrontFeathered=src=>{
         const d=src.width;
-        const cv=document.createElement('canvas');cv.width=d;cv.height=d;
+        if(!goodsFeatherCanvas||goodsFeatherCanvas.width!==d){goodsFeatherCanvas=document.createElement('canvas');goodsFeatherCanvas.width=d;goodsFeatherCanvas.height=d}
+        const cv=goodsFeatherCanvas;
         const c=cv.getContext('2d');
         if(!c)return src;
+        c.clearRect(0,0,d,d);
         c.drawImage(src,0,0);
         const r=d/2;
         const g=c.createRadialGradient(r,r,0,r,r,r);
@@ -425,7 +432,7 @@
           }else{
             ctx.drawImage(front,GOODS.cx-GOODS.rCut,GOODS.cy-GOODS.rCut,GOODS.rCut*2,GOODS.rCut*2);
           }
-          // 그 위에 선명한 33mm 원본을 정확히 얹는다(가장자리 5px 페더로 경계 실선 없음).
+          // 그 위에 선명한 33mm 원본을 정확히 얹는다(가장자리 10px 페더로 경계 실선 없음).
           ctx.drawImage(goodsFrontFeathered(front),GOODS.cx-GOODS.rFront,GOODS.cy-GOODS.rFront,GOODS.rFront*2,GOODS.rFront*2);
         }else if(!forExport){
           ctx.fillStyle='rgba(255,255,255,.9)';
