@@ -65,7 +65,7 @@
         </div>
         <div class="prompt-box long" style="margin-top:16px"><h4>원형 키링 굿즈용 이미지 프롬프트</h4><pre id="goodsPrompt"></pre><div class="box-footer"><button class="btn small primary" id="copyGoodsPrompt">📋 굿즈 프롬프트 복사</button><a class="btn small" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">↗ ChatGPT 열기</a><a class="btn small" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">↗ Gemini 열기</a><a class="btn small" href="https://www.canva.com/ai-image-generator/" target="_blank" rel="noopener noreferrer">↗ Canva AI 열기</a></div></div>
       </div>
-      <div class="panel" style="margin-top:17px"><h3>🧷 4-2 · 원형 굿즈 도안 만들기 <span class="size-badge">44mm 커팅 · 33mm 앞면</span></h3><p>AI가 만든 굿즈 이미지를 올리고 위치와 크기만 맞추면 돼요. 33mm 원 바깥 44mm 여백은 이미지 배경으로 자동으로 이어집니다. 이미지는 서버로 업로드되지 않습니다.</p>
+      <div class="panel" style="margin-top:17px"><h3>🧷 4-2 · 원형 굿즈 도안 만들기 <span class="size-badge">44mm 커팅 · 33mm 앞면</span></h3><p>AI가 만든 굿즈 이미지를 올리고 위치와 크기만 맞추면 돼요. 33mm 원 바깥 44mm 여백은 이미지 가장자리 배경 색감으로 자동으로 이어집니다. 이미지는 서버로 업로드되지 않습니다.</p>
         <div class="goods-grid">
           <div class="goods-controls">
             <div class="form-grid" style="gap:11px">
@@ -75,12 +75,12 @@
             </div>
             <label class="btn" for="goodsImageFile" style="margin-top:4px">🖼️ 굿즈 이미지 올리기</label><input type="file" id="goodsImageFile" accept="image/*" class="sr-file">
             <p class="hint" id="goodsImageName">PNG·JPG 이미지를 올리면 미리보기에 나타나요. 3단계에서 쓴 이미지를 그대로 올려도 괜찮아요.</p>
-            <div class="zoom-block"><div class="field-label">확대 · 축소 <em>75~200%</em></div><div class="zoom-row"><input type="range" id="goodsZoom" min="75" max="200" step="1" value="100" aria-label="이미지 확대 축소"><span id="goodsZoomValue">100%</span></div><div class="hint">100%가 33mm 원에 딱 맞는 크기예요.</div></div>
+            <div class="zoom-block"><div class="field-label">확대 · 축소 <em>75~200%</em></div><div class="zoom-row"><input type="range" id="goodsZoom" min="75" max="200" step="1" value="100" aria-label="이미지 확대 축소"><span id="goodsZoomValue">100%</span></div><div class="hint">100%가 33mm 원에 딱 맞는 크기예요. 확대·축소는 33mm 원 안쪽에만 적용돼요.</div></div>
             <div class="quick-actions" style="justify-content:center"><button class="btn small" type="button" id="goodsCenter">↺ 위치 초기화</button></div>
           </div>
           <div>
             <div class="goods-frame" id="goodsFrame"><canvas id="goodsCanvas" width="1200" height="1200" role="img" aria-label="원형 굿즈 도안 미리보기"></canvas><div class="goods-overlay" aria-hidden="true"><div class="front-ring"></div><div class="guide-note">점선 안쪽 = 33mm 앞면 · 바깥은 44mm 커팅 여백</div></div></div>
-            <p class="hint">점선은 미리보기 안내선이에요. <strong>저장되는 PNG에는 점선과 안내 문구가 들어가지 않아요.</strong> 미리보기 안을 드래그하면 위치가 움직여요. 100%는 33mm 원에 꼭 맞는 크기이고, 바깥 44mm 여백은 <strong>이미지와 같은 배경으로 자동으로 이어져요.</strong></p>
+            <p class="hint">점선은 미리보기 안내선이에요. <strong>저장되는 PNG에는 점선과 안내 문구가 들어가지 않아요.</strong> 미리보기 안을 드래그하면 위치가 움직여요. 100%는 33mm 원에 꼭 맞는 크기이고, 바깥 44mm 여백은 <strong>이미지 가장자리 색감으로 자동으로 이어져요.</strong></p>
             <button class="btn primary" id="saveGoods" style="width:100%">💾 굿즈 도안 PNG 저장</button>
           </div>
         </div>
@@ -250,7 +250,9 @@
         };
         img.onerror=()=>toast('이미지를 다시 선택해 주세요.');img.src=uploadedData;
       };
-      // 44mm 커팅 원(지름 920px) 안에 33mm 실제 앞면(지름 690px)을 두고, 그 사이 여백은 같은 이미지의 흐림 배경으로 이어붙인다.
+      // 44mm 커팅 원(지름 920px) 안에 33mm 실제 앞면(지름 690px)을 두고,
+      // 그 사이 여백은 33mm 원 가장자리(반지름 316~344px)의 색감만 각도별로 뽑아 방사형으로 이어 붙인다.
+      // ctx.filter(블러)를 쓰지 않는 순수 픽셀·드로잉 방식이라 iOS Safari에서도 머리카락·글자가 두 번 겹치지 않는다.
       const GOODS={size:1200,cx:600,cy:540,rCut:460,rFront:345,labelY:1080};
       const GOODS_IDS=['gName','gBgText','gDecoText','gGrade','gClass','gStudentName'];
       let goodsImg=null,goodsOff={x:0,y:0},goodsZoom=1,goodsFrontCanvas=null;
@@ -299,25 +301,93 @@
         }
         return goodsFrontCanvas;
       };
-      const goodsSpreadTexture=src=>{
-        const target=Math.round(GOODS.rFront*2*1.45);
-        const cv=document.createElement('canvas');cv.width=target;cv.height=target;
-        const c=cv.getContext('2d');
-        let filtered=false;
-        try{c.filter='blur(18px)';filtered=!!c.filter&&c.filter!=='none'}catch{filtered=false}
-        if(filtered){
-          c.drawImage(src,0,0,target,target);
-          c.filter='none';
-        }else{
-          let cur=src;
-          for(let i=0;i<3;i++){
-            const w2=Math.max(1,Math.round(cur.width/2)),h2=Math.max(1,Math.round(cur.height/2));
-            const t=document.createElement('canvas');t.width=w2;t.height=h2;
-            t.getContext('2d').drawImage(cur,0,0,w2,h2);cur=t;
+      // 33mm 앞면 원(690×690) 테두리 띠의 색을 각도 720방향으로 샘플링한다.
+      // 반지름 여러 개를 중간값(median)으로 묶어 별·점선 같은 얇은 장식이 줄무늬로 번지지 않게 하고,
+      // 각도 방향으로 한 번 더 부드럽게 평균해 섹터 경계가 보이지 않게 한다.
+      const GOODS_EDGE_SECTORS=720;
+      const goodsMedian=arr=>{const s=[...arr].sort((a,b)=>a-b);return s[s.length>>1]};
+      const goodsSmoothRing=(cols,passes=2)=>{
+        let cur=cols;
+        for(let p=0;p<passes;p++){
+          const N=cur.length,K=9,out=new Array(N);
+          for(let i=0;i<N;i++){
+            let r=0,g=0,b=0,w=0;
+            for(let k=-K;k<=K;k++){
+              const t=cur[((i+k)%N+N)%N],wt=1-Math.abs(k)/(K+1);
+              r+=t[0]*wt;g+=t[1]*wt;b+=t[2]*wt;w+=wt;
+            }
+            out[i]=[r/w,g/w,b/w];
           }
-          c.imageSmoothingEnabled=true;
-          c.drawImage(cur,0,0,target,target);
+          cur=out;
         }
+        return cur;
+      };
+      const goodsEdgeColors=src=>{
+        const box=96;
+        const small=document.createElement('canvas');small.width=box;small.height=box;
+        const sc=small.getContext('2d',{willReadFrequently:true});
+        if(!sc)return null;
+        sc.imageSmoothingEnabled=true;
+        try{sc.imageSmoothingQuality='high'}catch{}
+        sc.drawImage(src,0,0,box,box);
+        let data;
+        try{data=sc.getImageData(0,0,box,box).data}catch{return null}
+        const c=box/2,k=c/GOODS.rFront;
+        const radii=[316,322,328,334,339,343].map(r=>r*k);
+        const raw=new Array(GOODS_EDGE_SECTORS);
+        for(let i=0;i<GOODS_EDGE_SECTORS;i++){
+          const a=i/GOODS_EDGE_SECTORS*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+          const rs=[],gs=[],bs=[];
+          for(const rad of radii){
+            const x=Math.min(box-1,Math.max(0,Math.round(c+ca*rad)));
+            const y=Math.min(box-1,Math.max(0,Math.round(c+sa*rad)));
+            const p=(y*box+x)*4;
+            rs.push(data[p]);gs.push(data[p+1]);bs.push(data[p+2]);
+          }
+          raw[i]=[goodsMedian(rs),goodsMedian(gs),goodsMedian(bs)];
+        }
+        return goodsSmoothRing(raw,2);
+      };
+      // 각도별 색 배열을 작은 원판(192×192)에 채운다. 나중에 920×920으로 확대해도 매끈하게 이어진다.
+      const goodsRadialDisc=cols=>{
+        const size=192;
+        const cv=document.createElement('canvas');cv.width=size;cv.height=size;
+        const c=cv.getContext('2d');
+        if(!c)return null;
+        const img=c.createImageData(size,size),d=img.data;
+        const half=size/2,N=cols.length,TWO=Math.PI*2;
+        for(let y=0;y<size;y++){
+          const dy=y+0.5-half;
+          for(let x=0;x<size;x++){
+            const dx=x+0.5-half;
+            let a=Math.atan2(dy,dx);if(a<0)a+=TWO;
+            const f=a/TWO*N,i0=Math.floor(f),fr=f-i0;
+            const c0=cols[i0%N],c1=cols[(i0+1)%N];
+            const p=(y*size+x)*4;
+            d[p]=c0[0]+(c1[0]-c0[0])*fr;
+            d[p+1]=c0[1]+(c1[1]-c0[1])*fr;
+            d[p+2]=c0[2]+(c1[2]-c0[2])*fr;
+            d[p+3]=255;
+          }
+        }
+        c.putImageData(img,0,0);
+        return cv;
+      };
+      // 33mm 원 경계에 흰 실선·틈이 생기지 않도록, 앞면 이미지를 원 가장자리에서 5px만큼 부드럽게 사라지게 한다.
+      const goodsFrontFeathered=src=>{
+        const d=src.width;
+        const cv=document.createElement('canvas');cv.width=d;cv.height=d;
+        const c=cv.getContext('2d');
+        if(!c)return src;
+        c.drawImage(src,0,0);
+        const r=d/2;
+        const g=c.createRadialGradient(r,r,0,r,r,r);
+        g.addColorStop(0,'rgba(0,0,0,1)');
+        g.addColorStop(Math.max(0,(r-5)/r),'rgba(0,0,0,1)');
+        g.addColorStop(1,'rgba(0,0,0,0)');
+        c.globalCompositeOperation='destination-in';
+        c.fillStyle=g;c.fillRect(0,0,d,d);
+        c.globalCompositeOperation='source-over';
         return cv;
       };
       const drawGoods=(ctx,forExport)=>{
@@ -327,14 +397,18 @@
         ctx.save();
         ctx.beginPath();ctx.arc(GOODS.cx,GOODS.cy,GOODS.rCut,0,Math.PI*2);ctx.clip();
         if(goodsImg){
-          const spread=goodsSpreadTexture(renderGoodsFront());
-          ctx.drawImage(spread,GOODS.cx-spread.width/2,GOODS.cy-spread.height/2,spread.width,spread.height);
-          const sharpR=Math.min(GOODS.rCut,GOODS.rFront*goodsZoom);
-          ctx.save();
-          ctx.beginPath();ctx.arc(GOODS.cx,GOODS.cy,sharpR,0,Math.PI*2);ctx.clip();
-          const {w,h}=goodsDrawSize();
-          ctx.drawImage(goodsImg,GOODS.cx+goodsOff.x-w/2,GOODS.cy+goodsOff.y-h/2,w,h);
-          ctx.restore();
+          const front=renderGoodsFront();
+          const colors=goodsEdgeColors(front);
+          const disc=colors?goodsRadialDisc(colors):null;
+          ctx.imageSmoothingEnabled=true;
+          if(disc){
+            // r=0부터 44mm 끝(r=460)까지 빈틈없이 가장자리 색으로 채운다.
+            ctx.drawImage(disc,GOODS.cx-GOODS.rCut,GOODS.cy-GOODS.rCut,GOODS.rCut*2,GOODS.rCut*2);
+          }else{
+            ctx.drawImage(front,GOODS.cx-GOODS.rCut,GOODS.cy-GOODS.rCut,GOODS.rCut*2,GOODS.rCut*2);
+          }
+          // 그 위에 선명한 33mm 원본을 정확히 얹는다(가장자리 5px 페더로 경계 실선 없음).
+          ctx.drawImage(goodsFrontFeathered(front),GOODS.cx-GOODS.rFront,GOODS.cy-GOODS.rFront,GOODS.rFront*2,GOODS.rFront*2);
         }else if(!forExport){
           ctx.fillStyle='rgba(255,255,255,.9)';
           ctx.beginPath();ctx.roundRect(GOODS.cx-236,GOODS.cy-176,472,332,30);ctx.fill();
