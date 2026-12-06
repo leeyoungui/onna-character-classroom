@@ -355,6 +355,8 @@
         ctx.restore();
       };
       const renderGoodsPreview=()=>{const el=$('goodsCanvas');if(!el)return;drawGoods(el.getContext('2d'),false)};
+      let goodsRaf=0;
+      const scheduleGoodsPreview=()=>{if(goodsRaf)return;goodsRaf=requestAnimationFrame(()=>{goodsRaf=0;renderGoodsPreview()})};
       const clampGoods=()=>{
         if(!goodsImg)return;
         const d=GOODS.rFront*2;
@@ -429,13 +431,13 @@
           const k=GOODS.size/(rect.width||1);
           goodsOff.x=drag.ox+(e.clientX-drag.x)*k;
           goodsOff.y=drag.oy+(e.clientY-drag.y)*k;
-          clampGoods();renderGoodsPreview();
+          clampGoods();scheduleGoodsPreview();
         });
         const endDrag=()=>{drag=null;frame.classList.remove('dragging')};
         frame.addEventListener('pointerup',endDrag);
         frame.addEventListener('pointercancel',endDrag);
         frame.addEventListener('lostpointercapture',endDrag);
-        $('goodsZoom').addEventListener('input',()=>{goodsZoom=Math.max(0.75,Math.min(2,Number($('goodsZoom').value)/100||1));clampGoods();zoomLabel();renderGoodsPreview()});
+        $('goodsZoom').addEventListener('input',()=>{goodsZoom=Math.max(0.75,Math.min(2,Number($('goodsZoom').value)/100||1));clampGoods();zoomLabel();scheduleGoodsPreview()});
         $('goodsCenter').addEventListener('click',()=>{if(!goodsImg){toast('먼저 굿즈 이미지를 올려 주세요.');return}goodsOff={x:0,y:0};clampGoods();renderGoodsPreview();toast('이미지를 가운데로 옮겼어요.')});
         $('saveGoods').addEventListener('click',saveGoodsPng);
         zoomLabel();buildGoodsPrompt();renderGoodsPreview();
