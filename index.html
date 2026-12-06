@@ -310,7 +310,9 @@
           const w=Math.max(1,goodsImg.width*scale),h=Math.max(1,goodsImg.height*scale);
           ctx.drawImage(goodsImg,GOODS.cx+goodsOff.x-w/2,GOODS.cy+goodsOff.y-h/2,w,h);
         }else if(!forExport){
-          ctx.fillStyle='#a89fd0';ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.fillStyle='rgba(255,255,255,.86)';
+          ctx.beginPath();ctx.roundRect(GOODS.cx-236,GOODS.cy-176,472,332,30);ctx.fill();
+          ctx.fillStyle='#6b5ec4';ctx.textAlign='center';ctx.textBaseline='middle';
           ctx.font=goodsFont(52);ctx.fillText('🎁',GOODS.cx,GOODS.cy-100);
           ctx.font=goodsFont(38);ctx.fillText('굿즈 이미지를 올리면',GOODS.cx,GOODS.cy-10);
           ctx.fillText('이 원 안에 보여요',GOODS.cx,GOODS.cy+44);
