@@ -111,7 +111,7 @@
       const clearRaw=k=>{try{localStorage.removeItem(k)}catch{}try{sessionStorage.removeItem(k)}catch{}};
       const clearAllSaved=()=>{clearRaw(KEY);if(KEY!==BASE_KEY)clearRaw(BASE_KEY)};
       // 예전 버전(sessionStorage)에 남아 있던 기록을 이 기기 저장 칸으로 옮겨 온다
-      if(roomKey){try{const old=sessionStorage.getItem(BASE_KEY);if(old&&localStorage.getItem(KEY)===null)localStorage.setItem(KEY,old);sessionStorage.removeItem(BASE_KEY)}catch{}}
+      try{const old=sessionStorage.getItem(BASE_KEY);if(old){if(localStorage.getItem(KEY)===null)localStorage.setItem(KEY,old);sessionStorage.removeItem(BASE_KEY)}}catch{}
 
       const ids=['cThemeDetail','cName','cKind','cAppearance','cPersonality','cTrait','cWorld','cMission','cSlogan','vColors','vItem','vDetails','vBackground','vFrame','refProportions','refLines','refColors','refTake','refOriginal','refSource','fixText'];
       const themes={
