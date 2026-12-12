@@ -110,10 +110,17 @@
       // 성인 특강 방(경남대 로컬크리에이터과 등): 학년·반 없이 이름만으로 4단계 굿즈 도안 저장
       const adultRoom=/^kyungnam-/i.test(roomKey)||(query.get('mode')||'').toLowerCase()==='adult';
       const adultOrg=/^kyungnam-/i.test(roomKey)?'로컬크리에이터과 ':'';
-      // 밀양여중 방(miryang-1~7·miryang-practice): 3단계 발표 카드를 패들렛에 올리는 바로가기
-      //  · room이 'miryang-'으로 시작할 때만 켜진다(다른 방·경남대 방에는 전혀 나오지 않음)
-      const padletRoom=/^miryang-/i.test(roomKey);
-      const PADLET_URL='https://padlet.com/onnaeduclub/3-s0261e2yw9fp0g4ztqbj';
+      // 학교·학년별 패들렛: 3단계 발표 카드를 패들렛에 올리는 바로가기
+      //  · miryang-1-1~7 → 밀양여중 1학년, miryang-2-1~7 → 밀양여중 2학년,
+      //    그 밖의 miryang-*(miryang-1~7·miryang-practice) → 밀양여중 3학년
+      //  · dongjin-* → 동진여중 1학년 · 그 외 방(경남대 등)에는 버튼이 나오지 않는다
+      const PADLET_MIRYANG_1='https://padlet.com/onnaedu01/1-s026bftkqt2s2afmxsl9';
+      const PADLET_MIRYANG_2='https://padlet.com/onnaedu01/2-s026bfvg39321to7o5pm';
+      const PADLET_MIRYANG_3='https://padlet.com/onnaeduclub/3-s0261e2yw9fp0g4ztqbj';
+      const PADLET_DONGJIN_1='https://padlet.com/onnaeduclub/1-s026a2w4pceimwewfgve';
+      const padletUrlFor=room=>/^miryang-1-/i.test(room)?PADLET_MIRYANG_1:/^miryang-2-/i.test(room)?PADLET_MIRYANG_2:/^miryang-/i.test(room)?PADLET_MIRYANG_3:/^dongjin-/i.test(room)?PADLET_DONGJIN_1:'';
+      const PADLET_URL=padletUrlFor(roomKey);
+      const padletRoom=!!PADLET_URL;
       // 이 기기 브라우저(localStorage)에 자동 저장 — 사설 모드처럼 저장이 막히면 sessionStorage로 대체
       const readRaw=k=>{try{const v=localStorage.getItem(k);if(v!==null)return v}catch{}try{return sessionStorage.getItem(k)}catch{return null}};
       const writeRaw=(k,v)=>{try{localStorage.setItem(k,v);return}catch{}try{sessionStorage.setItem(k,v)}catch{}};
