@@ -58,8 +58,8 @@
     body.elem .field label em{display:none}
     body.elem .field input,body.elem .field select,body.elem .field textarea{min-height:52px;padding:12px 13px;font-size:17px}
     body.elem .choices-grid{grid-template-columns:repeat(2,1fr);gap:9px}
-    body.elem .choices-grid .choice label{min-height:76px;padding:12px 8px;font-size:15px}
-    body.elem .choices-grid b{font-size:16px}
+    body.elem .choices-grid .choice label{min-height:76px;padding:12px 8px;font-size:15px;word-break:keep-all}
+    body.elem .choices-grid b{font-size:16px;word-break:keep-all}
     body.elem .choice label{font-size:16px;padding:12px 15px;border-radius:14px}
     body.elem .choice-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
     body.elem .choice-row .choice{flex:none}
@@ -185,7 +185,7 @@
         personality:{label:'나의 성향 캐릭터',guide:'내 성향에서 표현하고 싶은 키워드 2~3개를 골라보세요. MBTI는 선택적 참고일 뿐, 사람의 가능성과 성격을 결정하지 않아요.',question:'성향 키워드 또는 MBTI (선택)',placeholder:'예: 도전·계획·호기심 / MBTI는 원한다면',hint:'MBTI를 모르거나 공개하고 싶지 않다면 나만의 성향 단어로 충분해요.',kind:'호기심과 도전 정신을 표현한 캐릭터'},
         companion:{label:'나의 반려 캐릭터',guide:'실제 반려동물을 닮아도 좋고 상상 속 친구여도 좋아요. 함께하고 싶은 시간과 나를 도와주는 특별한 능력을 상상해 보세요.',question:'함께하고 싶은 순간 또는 특별한 능력',placeholder:'예: 힘든 날 옆에서 응원해 주고 별빛을 비춰줘',hint:'실제 반려동물 사진을 업로드하지 않아도 창작할 수 있어요.',kind:'언제나 곁에 있는 구름 강아지'}
       };
-      const styles=[['웹툰 일러스트','깔끔한 선화와 자연스러운 인물 비율','🖊️'],['애니메이션','생동감 있는 표정과 세련된 2D 채색','🎬'],['게임 콘셉트 아트','개성 있는 의상과 선명한 세계관','🎮'],['픽셀아트','절제된 색상과 정교한 도트 표현','👾'],['미니멀 그래픽','간결한 실루엣과 대담한 색면','◼️'],['이모티콘 일러스트','읽기 쉬운 표정과 또렷한 윤곽','💬']];
+      const styles=[['웹툰 일러스트','깔끔한 선화와 자연스러운 인물 비율','🖊️'],['애니메이션','생동감 있는 표정과 세련된 2D 채색','🎬'],['게임 콘셉트 아트','개성 있는 의상과 선명한 세계관','🎮','게임 아트'],['픽셀아트','절제된 색상과 정교한 도트 표현','👾'],['미니멀 그래픽','간결한 실루엣과 대담한 색면','◼️'],['이모티콘 일러스트','읽기 쉬운 표정과 또렷한 윤곽','💬','이모티콘']];
       const moods=['시크한','힙한','몽환적인','귀여운','역동적인','차분한'];
       const initial={theme:'',themeDetails:{},style:'',mood:'',checks:[],stage:1,goodsBg:'파스텔 연두색',goodsDeco:[],goodsNameTouched:false};
       let state={...initial},uploadedData=null,toastTimer=null,refObjectUrl=null;
@@ -211,7 +211,7 @@
         $('cKind').placeholder='예: '+cfg.kind;
       };
       const buildChoices=()=>{
-        $('styleChoices').innerHTML=styles.map(([name,desc,icon],i)=>`<div class="choice"><input type="radio" id="style${i}" name="style" value="${escapeHTML(name)}" ${state.style===name?'checked':''}><label for="style${i}"><b>${icon} ${escapeHTML(name)}</b><small>${escapeHTML(desc)}</small></label></div>`).join('');
+        $('styleChoices').innerHTML=styles.map(([name,desc,icon,short],i)=>`<div class="choice"><input type="radio" id="style${i}" name="style" value="${escapeHTML(name)}" ${state.style===name?'checked':''}><label for="style${i}"><b>${icon} ${escapeHTML(elemRoom&&short?short:name)}</b><small>${escapeHTML(desc)}</small></label></div>`).join('');
         $('moodChoices').innerHTML=moods.map((name,i)=>`<div class="choice"><input type="radio" id="mood${i}" name="mood" value="${name}" ${state.mood===name?'checked':''}><label for="mood${i}">${name}</label></div>`).join('');
       };
       const installReferenceModule=()=>{
