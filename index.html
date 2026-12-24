@@ -31,6 +31,53 @@
     @media(max-width:800px){.goods-grid{grid-template-columns:1fr}}
     @media(max-width:470px){.roadmap button{padding:9px 3px}.road-label{font-size:10.5px;line-height:1.3}.goods-chips{gap:6px}.goods-chip label{padding:7px 9px;font-size:12px}}
     #stage1 .stage-actions{justify-content:flex-end}
+    /* ===== 초등·지역아동센터 재사용 모드 (?mode=elem 또는 room=scl-/center-/elem-) ===== */
+    body.elem .elem-hide{display:none!important}
+    body.elem .site-head .head-chips,body.elem .hero p,body.elem .hero-row,body.elem .hero-kicker,body.elem .course-note,body.elem .footer,body.elem .padlet-link{display:none!important}
+    body.elem .hero{padding:20px 22px;min-height:0;border-radius:20px}
+    body.elem .hero:before{font-size:90px;top:-8%}
+    body.elem .hero h1{font-size:clamp(24px,5.4vw,34px);margin:0}
+    body.elem .roadmap{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+    body.elem .roadmap button{padding:12px 12px;border-radius:16px;gap:9px}
+    body.elem .road-number{flex-basis:34px;width:34px;height:34px;font-size:16px;border-radius:11px}
+    body.elem .road-label{font-size:16px}
+    body.elem .road-label small{display:none}
+    body.elem .stage-top .eyebrow,body.elem .stage-top p,body.elem .time-badge,body.elem .panel>p,body.elem .hint,body.elem .prompt-note,body.elem .mission-question,body.elem .mini-list,body.elem .reference-panel,body.elem .size-badge,body.elem .theme-guide,body.elem .theme-hint{display:none!important}
+    body.elem #gStudentNameHint{display:block!important;font-size:14px;color:#5b527d;margin-top:6px}
+    body.elem #cardModalTip{display:block!important}
+    body.elem .stage h2{font-size:clamp(22px,5vw,28px);margin:4px 0 12px}
+    body.elem .panel{padding:17px}
+    body.elem .btn{font-size:16px;min-height:52px;padding:13px 18px;border-radius:14px}
+    body.elem .btn.primary{box-shadow:0 8px 18px rgba(92,73,214,.28)}
+    body.elem .btn.small{min-height:44px;font-size:14px}
+    body.elem .theme-grid{grid-template-columns:1fr;gap:9px}
+    body.elem .theme-face{min-height:0;padding:15px 16px}
+    body.elem .theme-face strong{font-size:19px;margin:0}
+    body.elem .theme-face small,body.elem .choices-grid small{display:none}
+    body.elem .field label,body.elem .field-label{font-size:15.5px}
+    body.elem .field label em{display:none}
+    body.elem .field input,body.elem .field select,body.elem .field textarea{min-height:52px;padding:12px 13px;font-size:17px}
+    body.elem .choices-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+    body.elem .choices-grid .choice label{min-height:76px;padding:12px 8px;font-size:15px}
+    body.elem .choices-grid b{font-size:16px}
+    body.elem .choice label{font-size:16px;padding:12px 15px;border-radius:14px}
+    body.elem .choice-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    body.elem .choice-row .choice{flex:none}
+    body.elem .choice-row .choice label{display:flex;align-items:center;justify-content:center;min-height:48px;text-align:center}
+    body.elem .field-label em{display:none}
+    body.elem .choice-title{font-size:15.5px;margin:18px 0 9px}
+    body.elem .goods-chip label{padding:12px 14px;font-size:15.5px;border-radius:13px}
+    body.elem .stage-actions{gap:9px}
+    body.elem .stage-actions .btn{flex:1 1 auto;justify-content:center}
+    body.elem #stage2 .columns,body.elem #stage2 .prompt-layout,body.elem .goods-grid{grid-template-columns:1fr}
+    body.elem .box-footer{flex-direction:column;align-items:stretch;gap:8px;padding:10px}
+    body.elem .box-footer .btn{width:100%;min-height:54px;font-size:17px;border-radius:15px;justify-content:center}
+    body.elem .box-footer .btn.elem-canva{flex-direction:column;gap:1px;background:linear-gradient(135deg,#00c4cc,#7d2ae8);color:#fff;border-color:transparent;font-weight:900;box-shadow:0 8px 20px rgba(125,42,232,.32)}
+    body.elem .box-footer .btn.elem-canva small{display:block;font-size:12.5px;font-weight:750;opacity:.95}
+    body.elem .prompt-box pre{font-size:13px;max-height:170px;min-height:0}
+    body.elem .side-card h3{font-size:17px}
+    body.elem .upload .upload-placeholder{font-size:16px}
+    body.elem #uploadZone label.btn,body.elem label[for="goodsImageFile"]{width:100%}
   </style>
 </head>
 <body>
@@ -107,8 +154,11 @@
       const query=new URLSearchParams(location.search);
       const roomKey=(query.get('room')||'').trim().replace(/[^a-z0-9_-]/gi,'').slice(0,40);
       const KEY=roomKey?BASE_KEY+'_'+roomKey:BASE_KEY;
+      // 초등·지역아동센터 재사용 모드: ?mode=elem 이거나 방 이름이 scl- / center- / elem- 로 시작할 때
+      const modeRaw=(query.get('mode')||'').toLowerCase();
+      const elemRoom=/^(scl|center|elem)-/i.test(roomKey)||modeRaw==='elem';
       // 성인 특강 방(경남대 로컬크리에이터과 등): 학년·반 없이 이름만으로 4단계 굿즈 도안 저장
-      const adultRoom=/^kyungnam-/i.test(roomKey)||(query.get('mode')||'').toLowerCase()==='adult';
+      const adultRoom=!elemRoom&&(/^kyungnam-/i.test(roomKey)||modeRaw==='adult');
       const adultOrg=/^kyungnam-/i.test(roomKey)?'로컬크리에이터과 ':'';
       // 학교·학년별 패들렛: 3단계 발표 카드를 패들렛에 올리는 바로가기
       //  · miryang-1-1~7 → 밀양여중 1학년, miryang-2-1~7 → 밀양여중 2학년,
@@ -120,7 +170,7 @@
       const PADLET_DONGJIN_1='https://padlet.com/onnaeduclub/1-s026a2w4pceimwewfgve';
       const padletUrlFor=room=>/^miryang-1-/i.test(room)?PADLET_MIRYANG_1:/^miryang-2-/i.test(room)?PADLET_MIRYANG_2:/^miryang-/i.test(room)?PADLET_MIRYANG_3:/^dongjin-/i.test(room)?PADLET_DONGJIN_1:'';
       const PADLET_URL=padletUrlFor(roomKey);
-      const padletRoom=!!PADLET_URL;
+      const padletRoom=!!PADLET_URL&&!elemRoom; // 초등 모드에서는 패들렛 버튼을 쓰지 않는다
       // 이 기기 브라우저(localStorage)에 자동 저장 — 사설 모드처럼 저장이 막히면 sessionStorage로 대체
       const readRaw=k=>{try{const v=localStorage.getItem(k);if(v!==null)return v}catch{}try{return sessionStorage.getItem(k)}catch{return null}};
       const writeRaw=(k,v)=>{try{localStorage.setItem(k,v);return}catch{}try{sessionStorage.setItem(k,v)}catch{}};
@@ -242,9 +292,9 @@
       };
       const go=(n,skipScroll=false)=>{
         const target=Math.max(1,Math.min(4,Number(n)||1));
-        if(target>1&&!themes[state.theme]){go(1);toast('먼저 세 가지 중 캐릭터 방향을 선택해 주세요.');document.querySelector('input[name="theme"]')?.focus();return}
-        if(target>1&&(!get('cName')||!get('cKind'))){go(1);toast('먼저 캐릭터 이름과 종류를 적어주세요.');$('cName').focus();return}
-        if(target===3&&(!state.style||!state.mood)){go(2);toast('그림 스타일과 분위기를 선택한 뒤 다음 단계로 진행해 주세요.');return}
+        if(target>1&&!themes[state.theme]){go(1);toast(elemRoom?'캐릭터를 하나 골라 주세요!':'먼저 세 가지 중 캐릭터 방향을 선택해 주세요.');document.querySelector('input[name="theme"]')?.focus();return}
+        if(target>1&&(!get('cName')||(!elemRoom&&!get('cKind')))){go(1);toast(elemRoom?'이름을 적어 주세요!':'먼저 캐릭터 이름과 종류를 적어주세요.');$('cName').focus();return}
+        if(target===3&&(!state.style||!state.mood)){go(2);toast(elemRoom?'그림 모양과 느낌을 하나씩 골라 주세요!':'그림 스타일과 분위기를 선택한 뒤 다음 단계로 진행해 주세요.');return}
         state.stage=target;document.querySelectorAll('.stage').forEach((el,i)=>el.classList.toggle('active',i===target-1));
         document.querySelectorAll('.roadmap button').forEach((el,i)=>{el.classList.toggle('active',i===target-1);el.classList.toggle('done',i<target-1);if(i===target-1)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')});
         if(target===2)buildPrompts();if(target===3){buildPrompts();buildFix()}if(target===4){buildPrompts();buildFix();buildGoodsPrompt();renderGoodsPreview()}save();
@@ -287,6 +337,8 @@
         const name=(get('gStudentName')||'').trim();
         const grade=(get('gGrade')||'').trim();
         const cls=(get('gClass')||'').trim();
+        // 초등 모드: `초3 홍길동` (학년 미선택 시 `홍길동`)
+        if(elemRoom){if(!name)return '';return (grade?grade+' ':'')+name}
         if(adultRoom){
           if(!name)return '';
           return grade&&cls?`${grade}학년 ${cls}반 ${name}`:`${adultOrg}${name}`;
@@ -300,6 +352,102 @@
         const paint=()=>{if(!hint)return;const n=(get('gStudentName')||'').trim()||'김온나';hint.textContent='도안 아래에 ';const b=document.createElement('strong');b.textContent=adultOrg+n;hint.append(b,'처럼 크게 인쇄돼요.')};
         paint();
         if(nm)nm.addEventListener('input',paint);
+      };
+      // ===== 초등·지역아동센터 재사용 모드 (?mode=elem 또는 room=scl-/center-/elem-) =====
+      //  · 긴 설명·장축한 팁은 숨기고 "행동 1개 = 한 줄 + 큰 버튼"만 남긴다.
+      //  · AI 열기 버튼은 Canva 학생 계정(canva.com/abc) 하나만 크게 보여 준다. 패들렛은 숨김.
+      //  · 4단계는 학년(초1~초6)·이름만 받아 `초3 홍길동` · `초3_홍길동_굿즈.png`로 저장한다.
+      const elemHide=el=>{if(el)el.classList.add('elem-hide')};
+      const elemText=(sel,txt)=>{const el=typeof sel==='string'?document.querySelector(sel):sel;if(el)el.textContent=txt};
+      const setupElemRoom=()=>{
+        const gradeSel=$('gGrade');
+        if(gradeSel){
+          gradeSel.innerHTML='<option value="">학년 선택</option>'+[1,2,3,4,5,6].map(n=>'<option value="초'+n+'">초'+n+'</option>').join('');
+          if(state.gGrade&&[...gradeSel.options].some(o=>o.value===state.gGrade))gradeSel.value=state.gGrade;
+        }
+        const clsField=$('gClassField');if(clsField)clsField.hidden=true;
+        const nm=$('gStudentName');if(nm)nm.placeholder='예: 홍길동';
+        const hint=$('gStudentNameHint');
+        const paint=()=>{if(!hint)return;const g=(get('gGrade')||'').trim(),n=(get('gStudentName')||'').trim()||'홍길동';hint.textContent='도안 아래에 ';const b=document.createElement('strong');b.textContent=(g?g+' ':'')+n;hint.append(b,'처럼 인쇄돼요.')};
+        paint();
+        if(nm)nm.addEventListener('input',paint);
+        if(gradeSel)gradeSel.addEventListener('change',paint);
+      };
+      const setupElemMode=()=>{
+        document.body.classList.add('elem');
+        document.title='내 캐릭터 만들기 · ONNA AI 캐릭터 교실';
+        // 표지·단계 이름 — 행동 1개 = 한 줄
+        const heroH1=document.querySelector('.hero h1');if(heroH1)heroH1.textContent='내 캐릭터 만들기 ✨';
+        const steps=['고르기','주문서 복사','캔바에서 그리기','열쇠고리 맞추기'];
+        document.querySelectorAll('.roadmap button').forEach((b,i)=>{const l=b.querySelector('.road-label');if(l&&steps[i])l.textContent=steps[i]});
+        // 1단계 · 고르기 (테마 칩 + 이름만 톡으로 필수 — 나머지는 선택·칩 선택)
+        elemText('#stage1 h2','① 어떤 캐릭터를 만들까?');
+        elemText('#stage1 .panel h3','🧑‍🎤 내 캐릭터');
+        elemText('#themeHeading','어떤 캐릭터를 만들까? (하나 고르기)');
+        elemText('label[for="cName"]','이름 (별명도 좋아요)');
+        elemText('label[for="cKind"]','어떤 친구인가요? (선택)');
+        elemHide($('themeDetailField'));
+        ['cAppearance','cPersonality','cTrait','cWorld','cMission','cSlogan'].forEach(id=>{const el=$(id);if(el)elemHide(el.closest('.field'))});
+        elemHide($('fillExample')?.closest('.quick-actions'));
+        elemText('#stage1 [data-next="2"]','다음 →');
+        // 2단계 · 주문서 복사
+        elemText('#stage2 h2','② 주문서 복사');
+        elemText('#stage2 .panel h3','🎨 어떤 그림으로 그릴까?');
+        elemText('#stage2 .field-label','그림 모양 (하나 고르기)');
+        elemText('#stage2 .choice-title','느낌 (하나 고르기)');
+        ['vColors','vItem','vDetails'].forEach(id=>{const el=$(id);if(el)elemHide(el.closest('.field'))});
+        elemText('label[for="vBackground"]','배경');
+        elemText('label[for="vFrame"]','구도');
+        elemHide($('buildPrompt')?.closest('.quick-actions'));
+        elemHide(document.querySelector('#stage2 .columns .side-card'));
+        elemHide(document.querySelector('#stage2 .prompt-box:not(.long)'));
+        elemText('#stage2 .prompt-box.long h4','내 캐릭터 주문서');
+        const s2promptH3=document.querySelector('#stage2 > .panel:not(.reference-panel) h3');if(s2promptH3)elemHide(s2promptH3);
+        elemText('#copyLong','📋 주문서 복사');
+        elemText('#stage2 [data-go="1"]','← 이전');
+        elemText('#stage2 [data-next="3"]','다음: 캔바에서 그리기 →');
+        // 3단계 · 캔바에서 그리기
+        elemText('#stage3 h2','③ 캔바에서 그리기');
+        elemText('#stage3 .panel h3','🖼️ 내 그림 올리기');
+        const ph=document.querySelector('#uploadZone .upload-placeholder');if(ph)ph.textContent='캔바에서 만든 그림을 여기에 올려요';
+        elemText('label[for="imageFile"]','📂 내 그림 올리기');
+        const rc=$('reviewChecks');if(rc){elemHide(rc);elemHide(rc.previousElementSibling)}
+        elemHide($('fixText')?.closest('.field'));
+        elemHide($('buildFix')?.closest('.quick-actions'));
+        elemHide($('fixPrompt')?.closest('.prompt-box'));
+        elemText('#stage3 .side-card h3','🎤 내 발표 카드');
+        elemText('#downloadPng','⬇ 발표 카드 저장');
+        elemHide($('printPage'));
+        document.querySelectorAll('#stage3 .side-card > p').forEach(elemHide);
+        elemText('#stage3 .stage-actions [data-go="2"]','← 이전');
+        elemText('#resetAll','🗑️ 새로 시작');
+        elemText('#stage3 [data-next="4"]','다음: 열쇠고리 맞추기 →');
+        elemHide($('downloadCharacter')?.closest('.quick-actions'));
+        // 4단계 · 열쇠고리 맞추기
+        elemText('#stage4 h2','④ 열쇠고리 맞추기');
+        elemText('#stage4 .panel h3','🎁 열쇠고리 그림 주문서');
+        elemHide(document.querySelector('#stage4 .prompt-note'));
+        elemText('label[for="gName"]','캐릭터 이름');
+        ['gBgText','gDecoText'].forEach(id=>{const el=$(id);if(el)elemHide(el.closest('.field'))});
+        elemText('#stage4 .prompt-box.long h4','주문서');
+        elemText('#copyGoodsPrompt','📋 주문서 복사');
+        const p42=document.querySelectorAll('#stage4 .panel')[1];
+        if(p42)elemText(p42.querySelector('h3'),'🖼️ 열쇠고리 도안 맞추기');
+        elemText('.zoom-block .field-label','그림 크기');
+        document.querySelectorAll('#stage4 .field-label').forEach(l=>{const t=l.textContent;if(t.includes('배경'))l.textContent='배경 (하나 고르기)';else if(t.includes('꾸미기'))l.textContent='꾸미기 (여러 개 가능)'});
+        elemText('.guide-note','점선 안 = 열쇠고리 앞면');
+        elemText('label[for="goodsImageFile"]','🖼️ 내 그림 올리기');
+        elemText('#saveGoods','💾 열쇠고리 도안 저장');
+        elemText('#stage4 .stage-actions [data-go="3"]','← 이전');
+        elemText('#stage4 .stage-actions [data-go="1"]','처음으로');
+        // AI 열기 버튼 — Canva 학생 계정 하나만 크게 + 배지
+        document.querySelectorAll('.box-footer').forEach(f=>{
+          const stu=f.querySelector('a[href="https://www.canva.com/abc"]');
+          f.querySelectorAll('a.btn').forEach(a=>{if(a!==stu)elemHide(a)});
+          if(stu){stu.classList.remove('small');stu.classList.add('elem-canva');stu.innerHTML='🎓 Canva 학생 계정<small>선생님이 준 계정으로 로그인</small>'}
+        });
+        elemHide($('stage3Padlet'));elemHide($('cardPadletBtn'));
+        setupElemRoom();
       };
       const goodsDrawSize=()=>{const d=GOODS.rFront*2;const scale=Math.max(d/goodsImg.width,d/goodsImg.height)*goodsZoom;return {w:Math.max(1,goodsImg.width*scale),h:Math.max(1,goodsImg.height*scale)}};
       const goodsPromptText=()=>{
@@ -522,7 +670,7 @@
       const isInAppBrowser=()=>/KAKAOTALK|NAVER|Instagram|FBAN|Line|DaumApps|WebView/i.test(navigator.userAgent);
       const safeFilePart=s=>String(s||'').replace(/[^\p{L}\p{N}_-]/gu,'_').replace(/^_+|_+$/g,'')||'작품';
       const cardFileName=()=>'ONNA_캐릭터_'+safeFilePart(get('cName'))+'.png';
-      const goodsFileName=()=>adultRoom?`${safeFilePart(get('gStudentName'))}_굿즈.png`:`${get('gGrade')||'3'}${(get('gClass')||'1').padStart(2,'0')}_${safeFilePart(get('gStudentName'))}_굿즈.png`;
+      const goodsFileName=()=>elemRoom?((get('gGrade')||'').trim()?get('gGrade').trim()+'_':'')+safeFilePart(get('gStudentName'))+'_굿즈.png':adultRoom?`${safeFilePart(get('gStudentName'))}_굿즈.png`:`${get('gGrade')||'3'}${(get('gClass')||'1').padStart(2,'0')}_${safeFilePart(get('gStudentName'))}_굿즈.png`;
       const makeFile=(blob,name)=>{if(!blob)return null;try{return new File([blob],name,{type:'image/png'})}catch{return null}};
       const canShareFile=(blob,name)=>{try{const f=makeFile(blob,name);return !!(f&&navigator.canShare&&navigator.canShare({files:[f]}))}catch{return false}};
       const shareBlob=async(blob,name,title,text)=>{const f=makeFile(blob,name);if(!f)return false;try{await navigator.share({files:[f],title,text});toast('공유 시트에서 ‘이미지 저장’을 고르면 사진첩에 저장돼요.');return true}catch(err){if(!err||err.name!=='AbortError')toast('공유 시트를 열 수 없어요. 아래 이미지를 길게 눌러 저장해 주세요.');return false}};
@@ -533,7 +681,9 @@
       const deliverCard=blob=>{cardBlob=blob;deliver({padlet:true,blob,name:cardFileName(),title:'발표 카드 PNG가 만들어졌어요',shareTitle:'ONNA AI 캐릭터 발표 카드',shareText:'내 캐릭터 발표 카드',downloadMsg:'발표 카드 PNG를 저장했어요! 파일 앱의 다운로드 폴더에서 확인할 수 있어요.',hint:mobile=>mobile?'사진첩(갤러리)에 바로 저장하려면 공유 시트에서 ‘이미지 저장’을 고르거나, 아래 이미지를 길게 눌러 ‘사진 앱에 저장’을 선택하세요.':'발표 카드가 파일로 저장되었습니다. 아래 미리보기로 확인하고 필요하면 다시 저장하세요.'})};
       const deliverGoods=blob=>{goodsBlob=blob;deliver({blob,name:goodsFileName(),title:'굿즈 도안 PNG가 만들어졌어요',shareTitle:'ONNA 원형 굿즈 도안',shareText:'내 캐릭터 굿즈 도안',downloadMsg:'굿즈 도안 PNG를 저장했어요! 파일 앱의 다운로드 폴더에서 확인할 수 있어요.',hint:mobile=>mobile?'사진첩(갤러리)에 바로 저장하려면 공유 시트에서 ‘이미지 저장’을 고르거나, 아래 이미지를 길게 눌러 ‘사진 앱에 저장’을 선택하세요.':'굿즈 도안이 파일로 저장되었습니다. 아래 미리보기로 확인하고 필요하면 다시 저장하세요.'})};
       const saveGoodsPng=()=>{
-        if(adultRoom){
+        if(elemRoom){
+          if(!get('gStudentName')){toast('이름을 적어 주세요!');$('gStudentName').focus();return}
+        }else if(adultRoom){
           if(!get('gStudentName').trim()){toast('이름을 입력해 주세요.');$('gStudentName').focus();return}
         }else{
           if(!get('gGrade')){toast('학년을 선택해 주세요.');$('gGrade').focus();return}
@@ -642,13 +792,14 @@
         const g=(q.get('g')||'').replace(/[^0-9]/g,'').slice(0,1);
         const c=(q.get('c')||'').replace(/[^0-9]/g,'').slice(0,2);
         const nm=(q.get('name')||'').trim().slice(0,12);
+        const gv=elemRoom?'초'+g:g; // ?mode=elem&g=초3 또는 g=3 모두 초3으로
         let touched=false;
-        if(g&&$('gGrade')&&[...$('gGrade').options].some(o=>o.value===g)){$('gGrade').value=g;touched=true}
-        if(c&&$('gClass')){$('gClass').value=c;touched=true}
+        if(g&&$('gGrade')&&[...$('gGrade').options].some(o=>o.value===gv)){$('gGrade').value=gv;touched=true}
+        if(!elemRoom&&c&&$('gClass')){$('gClass').value=c;touched=true}
         if(nm&&$('gStudentName')){$('gStudentName').value=nm;touched=true}
-        if(touched){save();buildGoodsPrompt();renderGoodsPreview()}
+        if(touched){save();buildGoodsPrompt();renderGoodsPreview();if(elemRoom){$('gGrade').dispatchEvent(new Event('change'));$('gStudentName').dispatchEvent(new Event('input'))}}
       };
-      installGoodsStage();applyUrlParams();if(adultRoom)setupAdultRoom();if(padletRoom){const s3p=$('stage3Padlet');if(s3p){s3p.href=PADLET_URL;s3p.hidden=false}}updatePreview();buildPrompts();buildFix();go(state.stage||1,true);
+      installGoodsStage();if(elemRoom)setupElemMode();applyUrlParams();if(adultRoom)setupAdultRoom();if(padletRoom){const s3p=$('stage3Padlet');if(s3p){s3p.href=PADLET_URL;s3p.hidden=false}}updatePreview();buildPrompts();buildFix();go(state.stage||1,true);
     })();
   </script>
 </body>
