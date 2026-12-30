@@ -386,8 +386,13 @@
         elemText('#themeHeading','어떤 캐릭터를 만들까? (하나 고르기)');
         elemText('label[for="cName"]','이름 (별명도 좋아요)');
         elemText('label[for="cKind"]','어떤 친구인가요? (선택)');
+        // 활동지 3번 '어떤 성격과 특징인가요?' — 성격·특징 입력칸은 열어 두고 활동지 말투로 짧게
+        elemText('label[for="cPersonality"]','성격 (선택)');
+        elemText('label[for="cTrait"]','특징 (선택)');
+        if($('cPersonality'))$('cPersonality').placeholder='예: 다정해요, 용감해요';
+        if($('cTrait'))$('cTrait').placeholder='예: 날개, 별 배지, 큰 안경';
         elemHide($('themeDetailField'));
-        ['cAppearance','cPersonality','cTrait','cWorld','cMission','cSlogan'].forEach(id=>{const el=$(id);if(el)elemHide(el.closest('.field'))});
+        ['cAppearance','cWorld','cMission','cSlogan'].forEach(id=>{const el=$(id);if(el)elemHide(el.closest('.field'))});
         elemHide($('fillExample')?.closest('.quick-actions'));
         elemText('#stage1 [data-next="2"]','다음 →');
         // 2단계 · 주문서 복사
@@ -395,7 +400,12 @@
         elemText('#stage2 .panel h3','🎨 어떤 그림으로 그릴까?');
         elemText('#stage2 .field-label','그림 모양 (하나 고르기)');
         elemText('#stage2 .choice-title','느낌 (하나 고르기)');
-        ['vColors','vItem','vDetails'].forEach(id=>{const el=$(id);if(el)elemHide(el.closest('.field'))});
+        // 활동지 4번 '좋아하는 색'·마지막 '꼭 넣고 싶은 특징' — 입력칸을 열고 활동지와 같은 이름으로
+        elemText('label[for="vColors"]','좋아하는 색');
+        elemText('label[for="vDetails"]','꼭 넣고 싶은 특징');
+        if($('vColors'))$('vColors').placeholder='예: 파랑, 노랑, 분홍';
+        if($('vDetails'))$('vDetails').placeholder='예: 귀 끝에 별 무늬, 큰 안경';
+        ['vItem'].forEach(id=>{const el=$(id);if(el)elemHide(el.closest('.field'))});
         elemText('label[for="vBackground"]','배경');
         elemText('label[for="vFrame"]','구도');
         elemHide($('buildPrompt')?.closest('.quick-actions'));
@@ -416,6 +426,7 @@
         elemHide($('buildFix')?.closest('.quick-actions'));
         elemHide($('fixPrompt')?.closest('.prompt-box'));
         elemText('#stage3 .side-card h3','🎤 내 발표 카드');
+        elemHide($('sloganPreview'));elemHide($('finalSlogan')); // 활동지에 없는 슬로건 빈 안내 문구 숨김
         elemText('#downloadPng','⬇ 발표 카드 저장');
         elemHide($('printPage'));
         document.querySelectorAll('#stage3 .side-card > p').forEach(elemHide);
@@ -750,7 +761,7 @@
         rounded(70,imgY,940,imgH,30);c.fillStyle='#eeeaff';c.fill();c.save();c.clip();
         if(uploadedData){const img=new Image();img.onload=()=>{const scale=Math.min(940/img.width,imgH/img.height);const dw=img.width*scale,dh=img.height*scale;c.fillStyle='#f8f6ff';c.fillRect(70,imgY,940,imgH);c.drawImage(img,70+(940-dw)/2,imgY+(imgH-dh)/2,dw,dh);c.restore();finish()};img.onerror=()=>{c.restore();finish()};img.src=uploadedData}
         else{c.fillStyle='#6b5ec4';c.font='bold 56px sans-serif';c.textAlign='center';c.fillText('나의 캐릭터 이미지',540,490);c.font='30px sans-serif';c.fillText('이미지를 선택하면 여기에 들어가요',540,550);c.textAlign='left';c.restore();finish()}
-        function finish(){c.fillStyle='#fff';c.font='bold 34px sans-serif';c.fillText('캐릭터 설정',70,888);c.fillStyle='#efeaff';c.font='28px sans-serif';let y=940;for(const row of [["유형",themeLabel()+' · '+get('cKind')],["성격",get('cPersonality')],["특징",[get('cAppearance'),get('cThemeDetail'),get('cTrait')].filter(Boolean).join(' / ')],["세계관",get('cWorld')],["목표",get('cMission')]]){if(!row[1])continue;c.fillStyle='#c7f4e6';c.font='bold 26px sans-serif';c.fillText(row[0]+'  ',70,y);c.fillStyle='#fff';c.font='26px sans-serif';y=wrapText(c,row[1],177,y,810,36,2)+14;if(y>1180)break}c.strokeStyle='#ffffff55';c.beginPath();c.moveTo(70,1210);c.lineTo(1010,1210);c.stroke();c.fillStyle='#c7f4e6';c.font='bold 30px sans-serif';wrapText(c,val('cSlogan','나만의 상상, 나만의 캐릭터'),70,1263,940,38,2);canvas.toBlob(blob=>{if(!blob){toast('이미지 저장을 완료하지 못했어요.');return}deliverCard(blob)},'image/png')}
+        function finish(){c.fillStyle='#fff';c.font='bold 34px sans-serif';c.fillText('캐릭터 설정',70,888);c.fillStyle='#efeaff';c.font='28px sans-serif';let y=940;for(const row of [["유형",themeLabel()+' · '+get('cKind')],["성격",get('cPersonality')],["특징",[get('cAppearance'),get('cThemeDetail'),get('cTrait')].filter(Boolean).join(' / ')],["세계관",get('cWorld')],["목표",get('cMission')]]){if(!row[1])continue;c.fillStyle='#c7f4e6';c.font='bold 26px sans-serif';c.fillText(row[0]+'  ',70,y);c.fillStyle='#fff';c.font='26px sans-serif';y=wrapText(c,row[1],177,y,810,36,2)+14;if(y>1180)break}const slogan=elemRoom?get('cSlogan'):val('cSlogan','나만의 상상, 나만의 캐릭터');if(slogan){c.strokeStyle='#ffffff55';c.beginPath();c.moveTo(70,1210);c.lineTo(1010,1210);c.stroke();c.fillStyle='#c7f4e6';c.font='bold 30px sans-serif';wrapText(c,slogan,70,1263,940,38,2)}canvas.toBlob(blob=>{if(!blob){toast('이미지 저장을 완료하지 못했어요.');return}deliverCard(blob)},'image/png')}
       };
       installReferenceModule();installCharacterDownload();buildChoices();renderTheme();ids.forEach(id=>{if(typeof state[id]==='string')$(id).value=state[id];$(id).addEventListener('input',()=>{save();updatePreview();buildPrompts();buildFix()});$(id).addEventListener('change',()=>{save();updatePreview();buildPrompts();buildFix()})});
       $('refImageFile').addEventListener('change',e=>{
